@@ -1,7 +1,7 @@
 import { pageMetadata } from "@/lib/brand-identity";
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Loader2, Shield } from "lucide-react";
+import { ArrowLeft, Loader2, Shield } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -89,6 +89,13 @@ function ManagerBuildingLayout() {
             >
               Sign out
             </button>
+            <Link
+              to="/manager-auth"
+              search={{ manual: true }}
+              className="inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to sign in
+            </Link>
           </div>
         </div>
       </main>

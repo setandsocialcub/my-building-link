@@ -1,7 +1,7 @@
 import { pageMetadata } from "@/lib/brand-identity";
-import { createFileRoute, useNavigate, Outlet, useMatches } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Outlet, useMatches, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Shield, Loader2, CheckCircle2, ArrowRight, Building2 } from "lucide-react";
+import { Shield, Loader2, CheckCircle2, ArrowRight, ArrowLeft, Building2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,6 +44,18 @@ type ClaimedBuilding = {
   city: string;
   code: string;
 };
+
+function BackToPortal() {
+  return (
+    <Link
+      to="/manager-auth"
+      search={{ manual: true }}
+      className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+    >
+      <ArrowLeft className="h-4 w-4" /> Back
+    </Link>
+  );
+}
 
 function ClaimCode() {
   const navigate = useNavigate();
@@ -123,6 +135,7 @@ function ClaimCode() {
     return (
       <main className="min-h-screen grid place-items-center bg-gradient-to-br from-background via-background to-muted px-6">
         <div className="w-full max-w-md">
+          <BackToPortal />
           <div className="mb-6 text-center">
             <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="h-5 w-5" />
@@ -193,6 +206,7 @@ function ClaimCode() {
   return (
     <main className="min-h-screen grid place-items-center bg-gradient-to-br from-background via-background to-muted px-6">
       <div className="w-full max-w-md">
+        <BackToPortal />
         <div className="mb-8 text-center">
           <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <Shield className="h-5 w-5" />

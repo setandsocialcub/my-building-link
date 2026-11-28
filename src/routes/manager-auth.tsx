@@ -18,24 +18,60 @@ import {
   validatePassword,
 } from "@/lib/auth-errors";
 
+// Accepts every spelling a visitor or a generated link might use: ?manual,
+// ?manual=1, ?manual=true (the router may hand back a boolean or a number).
+const isManualFlag = (value: unknown) =>
+  value === true || value === 1 || value === "1" || value === "true";
+
 export const Route = createFileRoute("/manager-auth")({
+  validateSearch: (search: Record<string, unknown>): { manual?: boolean | undefined } => ({
+    manual: isManualFlag(search.manual) ? true : undefined,
+  }),
   head: () => pageMetadata("Property management sign in", "Sign in or create your property manager account with CIVIQUE."),
   component: ManagerAuthPage,
 });
 
 function ManagerAuthPage() {
   const navigate = useNavigate();
+  const { manual } = Route.useSearch();
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
 
-  // If already signed in, jump straight to the manager flow.
+  // If already signed in, jump straight to the manager flow — unless the
+  // visitor explicitly asked to stay on this screen (the "Back" button on the
+  // manager code screen sends them here with ?manual=1).
   useEffect(() => {
+    let cancelled = false;
+
     supabase.auth.getUser().then(({ data }) => {
-      if (data.user) navigate({ to: "/manager" });
+      if (cancelled) return;
+      if (!data.user) {
+        setSignedInEmail(null);
+        return;
+      }
+      if (manual) {
+        setSignedInEmail(data.user.email ?? "your account");
+        return;
+      }
+      navigate({ to: "/manager" });
     });
+
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session?.user) navigate({ to: "/manager" });
+      if (!session?.user) {
+        setSignedInEmail(null);
+        return;
+      }
+      if (manual) {
+        setSignedInEmail(session.user.email ?? "your account");
+        return;
+      }
+      navigate({ to: "/manager" });
     });
-    return () => sub.subscription.unsubscribe();
-  }, [navigate]);
+
+    return () => {
+      cancelled = true;
+      sub.subscription.unsubscribe();
+    };
+  }, [navigate, manual]);
 
   return (
     <main className="civique-access min-h-screen bg-background flex items-center justify-center px-4 py-12">
@@ -60,23 +96,57 @@ function ManagerAuthPage() {
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-          <Tabs defaultValue="signin">
-            <TabsList className="grid w-full grid-cols-2 mb-6">
-              <TabsTrigger value="signin">Log In</TabsTrigger>
-              <TabsTrigger value="signup">Create Account</TabsTrigger>
-            </TabsList>
+          {signedInEmail ? (
+            <SignedInPanel email={signedInEmail} />
+          ) : (
+            <Tabs defaultValue="signin">
+              <TabsList className="grid w-full grid-cols-2 mb-6">
+                <TabsTrigger value="signin">Log In</TabsTrigger>
+                <TabsTrigger value="signup">Create Account</TabsTrigger>
+              </TabsList>
 
-            <TabsContent value="signin">
-              <SignInForm />
-            </TabsContent>
+              <TabsContent value="signin">
+                <SignInForm />
+              </TabsContent>
 
-            <TabsContent value="signup">
-              <SignUpForm />
-            </TabsContent>
-          </Tabs>
+              <TabsContent value="signup">
+                <SignUpForm />
+              </TabsContent>
+            </Tabs>
+          )}
         </div>
       </div>
     </main>
+  );
+}
+
+function SignedInPanel({ email }: { email: string }) {
+  const navigate = useNavigate();
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-border bg-muted/40 p-4">
+        <p className="text-xs uppercase tracking-widest text-muted-foreground">
+          Signed in as
+        </p>
+        <p className="mt-1 truncate text-sm font-medium text-foreground">{email}</p>
+      </div>
+
+      <Button className="w-full" onClick={() => navigate({ to: "/manager" })}>
+        Enter manager access code
+      </Button>
+
+      <Button
+        type="button"
+        variant="outline"
+        className="w-full"
+        onClick={() => {
+          void supabase.auth.signOut();
+        }}
+      >
+        Use a different account
+      </Button>
+    </div>
   );
 }
 

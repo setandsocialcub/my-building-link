@@ -1,7 +1,7 @@
 import { pageMetadata } from "@/lib/brand-identity";
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LogOut } from "lucide-react";
+import { ArrowLeft, LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -93,7 +93,15 @@ function AdminLayout() {
         <div className="max-w-sm text-center space-y-4">
           <h1 className="text-2xl font-semibold">Access denied</h1>
           <p className="text-sm text-muted-foreground">This account is not an admin. Only the Super Admin can manage buildings.</p>
-          <Button variant="outline" onClick={signOut} className="gap-2"><LogOut className="h-4 w-4" /> Sign out</Button>
+          <div className="flex flex-col gap-3">
+            <Button variant="outline" onClick={signOut} className="gap-2"><LogOut className="h-4 w-4" /> Sign out</Button>
+            <Link
+              to="/"
+              className="inline-flex items-center justify-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" /> Back to home
+            </Link>
+          </div>
         </div>
       </main>
     );

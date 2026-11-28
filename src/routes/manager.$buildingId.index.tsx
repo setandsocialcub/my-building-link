@@ -2,6 +2,7 @@ import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
+  ArrowLeft,
   Megaphone,
   Shield,
   Flag,
@@ -342,6 +343,13 @@ function ManagerDashboard() {
             >
               Sign out
             </button>
+            <Link
+              to="/manager-auth"
+              search={{ manual: true }}
+              className="inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Back to sign in
+            </Link>
           </div>
         </div>
       </main>
