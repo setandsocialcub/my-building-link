@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Sparkles, Loader2 } from "lucide-react";
@@ -6,12 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { WhiteLabelStudio } from "@/components/WhiteLabelStudio";
 
 export const Route = createFileRoute("/manager/$buildingId/branding")({
-  head: () => ({
-    meta: [
-      { title: "Building Branding — Manager" },
-      { name: "description", content: "Customize your community's branded resident experience." },
-    ],
-  }),
+  head: () => pageMetadata("Property brand studio", "Customize and preview your property’s independent resident identity."),
   component: ManagerBrandingPage,
 });
 

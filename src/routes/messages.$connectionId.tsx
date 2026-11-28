@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState, FormEvent } from "react";
 import { ArrowLeft, Loader2, Send } from "lucide-react";
@@ -9,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/messages/$connectionId")({
+  head: () => pageMetadata("Private conversation", "Continue your private conversation with a community connection."),
   component: MessageThreadPage,
 });
 

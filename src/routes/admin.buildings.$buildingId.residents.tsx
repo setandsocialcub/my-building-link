@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, Search, Ban, CheckCircle2, Trash2, Plus, Copy, Mail } from "lucide-react";
@@ -25,7 +26,7 @@ import {
 } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/admin/buildings/$buildingId/residents")({
-  head: () => ({ meta: [{ title: "Residents — Building Admin" }] }),
+  head: () => pageMetadata("Property residents", "Manage resident access within this CIVIQUE property."),
   component: ResidentsPage,
 });
 

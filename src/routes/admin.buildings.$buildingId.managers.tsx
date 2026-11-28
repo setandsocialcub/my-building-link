@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, Plus, Trash2, Ban, CheckCircle2, Copy, Shield } from "lucide-react";
@@ -23,7 +24,7 @@ import {
 } from "@/components/ui/table";
 
 export const Route = createFileRoute("/admin/buildings/$buildingId/managers")({
-  head: () => ({ meta: [{ title: "Managers — Building Admin" }] }),
+  head: () => pageMetadata("Property managers", "Manage assigned managers and permissions for this property."),
   component: ManagersPage,
 });
 

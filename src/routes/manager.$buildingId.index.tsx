@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -233,6 +234,7 @@ function CommunityHealthSection({ buildingId }: { buildingId: string }) {
 }
 
 export const Route = createFileRoute("/manager/$buildingId/")({
+  head: () => pageMetadata("Property dashboard", "Manage community updates, experiences and resident administration for your property."),
   component: ManagerDashboard,
 });
 

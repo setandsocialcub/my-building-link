@@ -1,3 +1,5 @@
+import { CiviqueWordmark } from "@/components/CiviqueWordmark";
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
@@ -19,19 +21,10 @@ import { GoogleSignInButton, AuthDivider } from "@/components/auth/GoogleSignInB
 import { friendlyAuthError, validateEmail, validatePassword } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/resident-access")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): { code?: string | undefined } => ({
     code: typeof search.code === "string" ? search.code : undefined,
   }),
-  head: () => ({
-    meta: [
-      { title: "Resident Access — Join Your Building" },
-      {
-        name: "description",
-        content:
-          "Use your building invitation code or sign in to your resident community.",
-      },
-    ],
-  }),
+  head: () => pageMetadata("Resident access", "Join your CIVIQUE community with an invitation or sign in to your existing account."),
   component: ResidentAccessPage,
 });
 
@@ -72,7 +65,7 @@ function ResidentAccessPage() {
 
   if (resuming) {
     return (
-      <main className="min-h-screen grid place-items-center bg-gradient-to-br from-background via-background to-muted px-4 py-12 text-muted-foreground">
+      <main className="min-h-screen grid place-items-center bg-background px-4 py-12 text-muted-foreground">
         <span className="inline-flex items-center gap-2">
           <Loader2 className="h-4 w-4 animate-spin" /> Finishing your building access…
         </span>
@@ -81,8 +74,9 @@ function ResidentAccessPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-background via-background to-muted flex items-center justify-center px-4 py-12">
+    <main className="civique-access min-h-screen bg-background flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
+        <div className="mb-8 text-center"><CiviqueWordmark /></div>
         <Link
           to="/"
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-6"
@@ -367,7 +361,8 @@ function CodeView({
           autoFocus
           value={code}
           onChange={(e) => setCode(normalizeCode(e.target.value))}
-          placeholder="A B C - 1 2 3"
+          placeholder="ABC-123"
+          aria-label="Building invitation code"
           maxLength={7}
           inputMode="text"
           autoCapitalize="characters"

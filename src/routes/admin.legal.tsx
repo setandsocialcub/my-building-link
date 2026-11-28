@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Loader2, Save, ShieldCheck } from "lucide-react";
@@ -17,6 +18,7 @@ import {
 } from "@/lib/legal";
 
 export const Route = createFileRoute("/admin/legal")({
+  head: () => pageMetadata("Platform legal documents", "Manage CIVIQUE platform legal documents and their published versions."),
   component: AdminLegalRoute,
 });
 

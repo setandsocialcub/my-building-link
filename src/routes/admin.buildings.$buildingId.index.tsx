@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, Save, X, Plus } from "lucide-react";
@@ -18,9 +19,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/admin/buildings/$buildingId/")({
-  head: () => ({
-    meta: [{ title: "Building Information — Super Admin" }],
-  }),
+  head: () => pageMetadata("Property information", "Manage the profile and configuration of this CIVIQUE property."),
   component: BuildingInformationPage,
 });
 

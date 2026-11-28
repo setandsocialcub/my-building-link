@@ -1,3 +1,5 @@
+import { useBranding } from "@/components/BrandingProvider";
+import { brandingValue } from "@/lib/branding";
 import { useEffect, useState } from "react";
 import {
   Download,
@@ -37,6 +39,8 @@ type Props = {
 };
 
 export function InstallOonahModal({ open, onOpenChange }: Props) {
+  const { branding } = useBranding();
+  const appName = brandingValue(branding, "app_name");
   const { canPrompt, platform, isInstalled, justInstalled, promptInstall, dismissJustInstalled } =
     usePwaInstall();
   const [showInstructions, setShowInstructions] = useState(false);
@@ -59,13 +63,13 @@ export function InstallOonahModal({ open, onOpenChange }: Props) {
           onOpenChange(v);
         }}
       >
-        <DialogContent className="sm:max-w-md overflow-hidden border-white/10 bg-gradient-to-b from-card/95 to-card backdrop-blur-xl">
+        <DialogContent className="sm:max-w-md overflow-hidden border-border bg-card">
           <div className="flex flex-col items-center text-center py-6">
-            <div className="h-14 w-14 rounded-full bg-primary/15 text-primary grid place-items-center mb-4 animate-scale-in">
+            <div className="h-14 w-14 rounded-full bg-primary/15 text-primary grid place-items-center mb-4">
               <Check className="h-7 w-7" />
             </div>
             <DialogTitle className="text-2xl font-semibold tracking-tight">
-              Welcome to OONAH
+              Welcome to {appName}
             </DialogTitle>
             <DialogDescription className="mt-2 text-muted-foreground">
               You're now connected to your community.
@@ -77,7 +81,7 @@ export function InstallOonahModal({ open, onOpenChange }: Props) {
                 onOpenChange(false);
               }}
             >
-              Open OONAH
+              Open {appName}
             </Button>
           </div>
         </DialogContent>
@@ -110,12 +114,7 @@ export function InstallOonahModal({ open, onOpenChange }: Props) {
         else onOpenChange(v);
       }}
     >
-      <DialogContent className="sm:max-w-md overflow-hidden border-white/10 bg-gradient-to-b from-card/95 to-card backdrop-blur-xl">
-        {/* Decorative glow */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-primary/20 blur-3xl"
-        />
+      <DialogContent className="sm:max-w-md overflow-hidden border-border bg-card">
 
         <DialogHeader className="relative">
           <div className="flex items-center gap-3">
@@ -124,10 +123,10 @@ export function InstallOonahModal({ open, onOpenChange }: Props) {
             </div>
             <div>
               <DialogTitle className="text-xl font-semibold tracking-tight">
-                Install OONAH
+                Install {appName}
               </DialogTitle>
               <DialogDescription className="mt-0.5 text-sm">
-                Enjoy OONAH like a native app.
+                Enjoy {appName} like a native app.
               </DialogDescription>
             </div>
           </div>
@@ -135,11 +134,11 @@ export function InstallOonahModal({ open, onOpenChange }: Props) {
 
         {isInstalled ? (
           <div className="relative mt-4 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-sm text-foreground">
-            OONAH is already installed on this device. You can launch it from your home screen or
+            {appName} is already installed on this device. You can launch it from your home screen or
             app menu.
           </div>
         ) : showInstructions ? (
-          <InstallInstructions platform={platform} />
+          <InstallInstructions platform={platform} appName={appName} />
         ) : (
           <ul className="relative mt-4 space-y-2.5">
             {BENEFITS.map(({ icon: Icon, label }) => (
@@ -182,8 +181,9 @@ export function InstallOonahModal({ open, onOpenChange }: Props) {
   );
 }
 
-function InstallInstructions({ platform }: { platform: InstallPlatform }) {
-  const steps = INSTRUCTIONS[platform] ?? INSTRUCTIONS.other;
+function InstallInstructions({ platform, appName }: { platform: InstallPlatform; appName: string }) {
+  const instructions = installationInstructions(appName);
+  const steps = instructions[platform] ?? instructions.other;
   return (
     <div className="relative mt-4">
       <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
@@ -205,10 +205,11 @@ function InstallInstructions({ platform }: { platform: InstallPlatform }) {
   );
 }
 
-const INSTRUCTIONS: Record<
+function installationInstructions(appName: string): Record<
   InstallPlatform,
   { heading: string; items: React.ReactNode[] }
-> = {
+> {
+  return {
   ios: {
     heading: "iPhone / iPad — Safari",
     items: [
@@ -216,7 +217,7 @@ const INSTRUCTIONS: Record<
         Tap the <Share className="inline h-4 w-4 mx-0.5 align-text-bottom" /> Share button.
       </>,
       <>Select "Add to Home Screen."</>,
-      <>Tap Add — OONAH appears on your home screen.</>,
+      <>Tap Add — {appName} appears on your home screen.</>,
     ],
   },
   android: {
@@ -236,8 +237,8 @@ const INSTRUCTIONS: Record<
         Click the <Download className="inline h-4 w-4 mx-0.5 align-text-bottom" /> install icon on
         the right of the address bar.
       </>,
-      <>Or open the ⋮ menu → "Install OONAH…"</>,
-      <>Confirm to add OONAH to your desktop.</>,
+      <>Or open the ⋮ menu → "Install {appName}…"</>,
+      <>Confirm to add {appName} to your desktop.</>,
     ],
   },
   "desktop-edge": {
@@ -248,7 +249,7 @@ const INSTRUCTIONS: Record<
         address bar.
       </>,
       <>Or open the ⋯ menu → Apps → "Install this site as an app."</>,
-      <>Confirm to add OONAH.</>,
+      <>Confirm to add {appName}.</>,
     ],
   },
   "desktop-safari": {
@@ -256,14 +257,14 @@ const INSTRUCTIONS: Record<
     items: [
       <>Open the File menu.</>,
       <>Choose "Add to Dock…"</>,
-      <>Confirm — OONAH is added to your Dock.</>,
+      <>Confirm — {appName} is added to your Dock.</>,
     ],
   },
   "desktop-firefox": {
     heading: "Firefox",
     items: [
       <>Firefox doesn't fully support installing web apps yet.</>,
-      <>For the best experience, open OONAH in Chrome, Edge, or Safari.</>,
+      <>For the best experience, open {appName} in Chrome, Edge, or Safari.</>,
     ],
   },
   "desktop-other": {
@@ -274,10 +275,11 @@ const INSTRUCTIONS: Record<
     ],
   },
   other: {
-    heading: "Install OONAH",
+    heading: `Install ${appName}`,
     items: [
-      <>Open OONAH in Chrome, Edge, or Safari.</>,
-      <>Use your browser's menu to add OONAH to your home screen.</>,
+      <>Open {appName} in Chrome, Edge, or Safari.</>,
+      <>Use your browser's menu to add {appName} to your home screen.</>,
     ],
   },
-};
+  };
+}

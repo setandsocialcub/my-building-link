@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { ResidentPageShell } from "@/components/ResidentPageShell";
 import { FeatureGate } from "@/components/FeatureGate";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -22,6 +23,7 @@ import { brandingValue } from "@/lib/branding";
 import { BrandedSectionIntro } from "@/components/BrandedSectionIntro";
 
 export const Route = createFileRoute("/groups")({
+  head: () => pageMetadata("Community Circles", "Find interest-based Circles and connect with your neighbors."),
   component: () => (
     <FeatureGate feature="enable_circles" featureLabel="Circles">
       <GroupsPage />

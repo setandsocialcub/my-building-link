@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AlertTriangle, Archive, ArchiveRestore, Loader2, Trash2 } from "lucide-react";
@@ -9,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/admin/buildings/$buildingId/danger")({
-  head: () => ({ meta: [{ title: "Danger zone — Building Admin" }] }),
+  head: () => pageMetadata("Property lifecycle", "Manage property archival and administrative lifecycle actions."),
   component: DangerPage,
 });
 

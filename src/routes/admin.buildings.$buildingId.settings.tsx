@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -39,12 +40,7 @@ import {
 } from "@/hooks/use-building-settings";
 
 export const Route = createFileRoute("/admin/buildings/$buildingId/settings")({
-  head: () => ({
-    meta: [
-      { title: "Settings Center — Super Admin" },
-      { name: "description", content: "Configure every aspect of this building." },
-    ],
-  }),
+  head: () => pageMetadata("Property settings", "Configure community settings for this CIVIQUE property."),
   component: SettingsPage,
 });
 

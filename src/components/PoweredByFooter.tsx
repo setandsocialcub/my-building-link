@@ -1,7 +1,7 @@
 import { useBranding } from "@/components/BrandingProvider";
 
 /**
- * Subtle "Powered by Residence" badge. Hidden if the manager has disabled
+ * Subtle "CIVIQUE" badge. Hidden if the manager has disabled
  * `enable_powered_by_footer` in branding settings.
  */
 export function PoweredByFooter({ className }: { className?: string }) {
@@ -16,7 +16,7 @@ export function PoweredByFooter({ className }: { className?: string }) {
         (className ?? "")
       }
     >
-      Powered by Residence
+      CIVIQUE
     </footer>
   );
 }

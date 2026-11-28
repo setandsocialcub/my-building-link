@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, FormEvent } from "react";
 import { ArrowLeft, Flag, Loader2, Lock, Pin } from "lucide-react";
@@ -9,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/forum/$threadId")({
+  head: () => pageMetadata("Community discussion", "Read and participate in a conversation with your community."),
   component: ThreadPage,
 });
 

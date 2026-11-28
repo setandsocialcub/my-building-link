@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -20,9 +21,7 @@ import { badgeById } from "@/lib/network";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/manager/$buildingId/network-intelligence")({
-  head: () => ({
-    meta: [{ title: "Community Network Intelligence™ — Manager" }],
-  }),
+  head: () => pageMetadata("Network intelligence", "Review aggregated professional discovery and community interests."),
   component: NetworkIntelligencePage,
 });
 

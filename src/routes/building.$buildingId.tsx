@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -43,7 +44,8 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { LegalAcceptanceGate } from "@/components/LegalAcceptanceGate";
 
 export const Route = createFileRoute("/building/$buildingId")({
-  validateSearch: (s: Record<string, unknown>) => ({
+  head: () => pageMetadata("Resident home", "Your CIVIQUE community, conversations, announcements and upcoming experiences."),
+  validateSearch: (s: Record<string, unknown>): { c?: string | undefined } => ({
     c: typeof s.c === "string" ? s.c : undefined,
   }),
   component: BuildingHub,

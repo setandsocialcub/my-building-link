@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, MessageSquare, UserPlus, Users } from "lucide-react";
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { FeatureGate } from "@/components/FeatureGate";
 
 export const Route = createFileRoute("/connections")({
+  head: () => pageMetadata("Your connections", "Manage your neighbor introductions and community connections."),
   component: () => (
     <FeatureGate feature="enable_introductions" featureLabel="Introductions">
       <ConnectionsPage />

@@ -7,8 +7,8 @@
 /*
  * Luxury hospitality design system.
  *
- * Palette: Ivory, Charcoal, Taupe, Sage, Terracotta.
- * Typography: Playfair Display (headings), Inter (body).
+ * Palette: Forest, Ivory, Stone, Bronze.
+ * Typography: Cormorant Garamond (headings), Manrope (body).
  *
  * Fonts are loaded via <link> tags in src/routes/__root.tsx
  * (Tailwind v4 + Lightning CSS disallow remote @import here).
@@ -23,9 +23,9 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
-  --font-display: "Playfair Display", ui-serif, Georgia, serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -48,11 +48,11 @@
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
 
-  --color-ivory: #FAF7F2;
+  --color-ivory: #EDE8DE;
   --color-charcoal: #1E1E1E;
-  --color-taupe: #B7A58D;
+  --color-taupe: #A49A88;
   --color-sage: #A8B2A1;
-  --color-terracotta: #C97A63;
+  --color-terracotta: #B18B61;
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -70,87 +70,74 @@
 }
 
 :root {
-  --radius: 0.875rem;
+  --radius: 0.5rem;
 
-  /* Ivory canvas, Charcoal ink */
-  --background: oklch(0.972 0.008 75);          /* #FAF7F2 */
-  --foreground: oklch(0.205 0 0);               /* #1E1E1E */
-
-  --card: oklch(0.99 0.004 80);
-  --card-foreground: oklch(0.205 0 0);
-  --popover: oklch(0.99 0.004 80);
-  --popover-foreground: oklch(0.205 0 0);
-
-  /* Charcoal as primary for elevated, editorial buttons */
-  --primary: oklch(0.205 0 0);                  /* #1E1E1E */
-  --primary-foreground: oklch(0.972 0.008 75);  /* Ivory */
-
-  /* Taupe-tinted secondary surfaces */
-  --secondary: oklch(0.93 0.012 75);
-  --secondary-foreground: oklch(0.235 0.005 60);
-
-  --muted: oklch(0.94 0.01 75);
-  --muted-foreground: oklch(0.48 0.012 65);
-
-  /* Terracotta accent */
-  --accent: oklch(0.66 0.12 38);                /* #C97A63 */
-  --accent-foreground: oklch(0.98 0.008 75);
-
-  --destructive: oklch(0.55 0.2 27);
-  --destructive-foreground: oklch(0.98 0.008 75);
-
-  /* Soft taupe borders */
-  --border: oklch(0.88 0.012 75);
-  --input: oklch(0.9 0.012 75);
-  --ring: oklch(0.74 0.04 80);                  /* Taupe */
-
-  --chart-1: oklch(0.66 0.12 38);   /* terracotta */
-  --chart-2: oklch(0.74 0.04 130);  /* sage */
-  --chart-3: oklch(0.74 0.04 80);   /* taupe */
-  --chart-4: oklch(0.5 0.02 60);
-  --chart-5: oklch(0.3 0.01 60);
-
-  --sidebar: oklch(0.97 0.008 75);
-  --sidebar-foreground: oklch(0.235 0.005 60);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.972 0.008 75);
-  --sidebar-accent: oklch(0.93 0.012 75);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.88 0.012 75);
-  --sidebar-ring: oklch(0.74 0.04 80);
+  /* CIVIQUE: forest, ivory, stone and bronze. */
+  --background: #EDE8DE;
+  --foreground: #202923;
+  --card: #F9F8F4;
+  --card-foreground: #202923;
+  --popover: #F9F8F4;
+  --popover-foreground: #202923;
+  --primary: #173B2C;
+  --primary-foreground: #FAF9F5;
+  --secondary: #DED8CC;
+  --secondary-foreground: #26382C;
+  --muted: #E3DED4;
+  --muted-foreground: #5C6258;
+  --accent: #B18B61;
+  --accent-foreground: #202923;
+  --destructive: #A33434;
+  --destructive-foreground: #FAF9F5;
+  --border: #D1CEC3;
+  --input: #C4C5B9;
+  --ring: #173B2C;
+  --chart-1: #173B2C;
+  --chart-2: #B18B61;
+  --chart-3: #758C7A;
+  --chart-4: #716A5E;
+  --chart-5: #446577;
+  --sidebar: #F4F1EA;
+  --sidebar-foreground: #202923;
+  --sidebar-primary: #173B2C;
+  --sidebar-primary-foreground: #FAF9F5;
+  --sidebar-accent: #E3E7DC;
+  --sidebar-accent-foreground: #173B2C;
+  --sidebar-border: #D1CEC3;
+  --sidebar-ring: #173B2C;
 
   --shadow-soft: 0 1px 2px rgba(30, 30, 30, 0.04), 0 8px 24px -12px rgba(30, 30, 30, 0.10);
   --shadow-elevated: 0 2px 6px rgba(30, 30, 30, 0.05), 0 20px 50px -20px rgba(30, 30, 30, 0.18);
 }
 
 .dark {
-  --background: oklch(0.18 0.005 60);
-  --foreground: oklch(0.972 0.008 75);
-  --card: oklch(0.22 0.005 60);
-  --card-foreground: oklch(0.972 0.008 75);
-  --popover: oklch(0.22 0.005 60);
-  --popover-foreground: oklch(0.972 0.008 75);
-  --primary: oklch(0.972 0.008 75);
-  --primary-foreground: oklch(0.18 0.005 60);
-  --secondary: oklch(0.28 0.008 60);
-  --secondary-foreground: oklch(0.972 0.008 75);
-  --muted: oklch(0.28 0.008 60);
-  --muted-foreground: oklch(0.72 0.01 65);
-  --accent: oklch(0.66 0.12 38);
-  --accent-foreground: oklch(0.98 0.008 75);
-  --destructive: oklch(0.7 0.19 22);
-  --destructive-foreground: oklch(0.98 0.008 75);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.74 0.04 80);
-  --sidebar: oklch(0.22 0.005 60);
-  --sidebar-foreground: oklch(0.972 0.008 75);
-  --sidebar-primary: oklch(0.972 0.008 75);
-  --sidebar-primary-foreground: oklch(0.18 0.005 60);
-  --sidebar-accent: oklch(0.28 0.008 60);
-  --sidebar-accent-foreground: oklch(0.972 0.008 75);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.74 0.04 80);
+  --background: #17251D;
+  --foreground: #EDE8DE;
+  --card: #203126;
+  --card-foreground: #EDE8DE;
+  --popover: #203126;
+  --popover-foreground: #EDE8DE;
+  --primary: #BDD0BF;
+  --primary-foreground: #173B2C;
+  --secondary: #344238;
+  --secondary-foreground: #EDE8DE;
+  --muted: #2B3A30;
+  --muted-foreground: #B9BDB2;
+  --accent: #B18B61;
+  --accent-foreground: #17251D;
+  --destructive: #EF9692;
+  --destructive-foreground: #17251D;
+  --border: #46554A;
+  --input: #536158;
+  --ring: #BDD0BF;
+  --sidebar: #203126;
+  --sidebar-foreground: #EDE8DE;
+  --sidebar-primary: #BDD0BF;
+  --sidebar-primary-foreground: #173B2C;
+  --sidebar-accent: #344238;
+  --sidebar-accent-foreground: #EDE8DE;
+  --sidebar-border: #46554A;
+  --sidebar-ring: #BDD0BF;
 }
 
 @layer base {
@@ -163,7 +150,7 @@
   }
 
   body {
-    font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+    font-family: "Manrope", ui-sans-serif, system-ui, sans-serif;
     background-color: var(--color-background);
     color: var(--color-foreground);
     -webkit-font-smoothing: antialiased;
@@ -171,8 +158,8 @@
   }
 
   h1, h2, h3, h4, .font-serif, .font-display {
-    font-family: "Playfair Display", ui-serif, Georgia, serif;
-    letter-spacing: -0.01em;
+    font-family: "Cormorant Garamond", ui-serif, Georgia, serif;
+    letter-spacing: 0;
   }
 }
 
@@ -249,3 +236,15 @@ button:not(:disabled):active,
   button, [role="button"], .btn { transition: none; }
 }
 
+
+/* The public entry experience stays still, including button press states. */
+.civique-access, .civique-access *, .civique-access *::before, .civique-access *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.civique-access button:active, .civique-access [role="button"]:active {
+  transform: none;
+}
+@layer base {
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+}

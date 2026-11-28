@@ -76,7 +76,7 @@ export function ResidentPageShell({
             </div>
             <div className="leading-tight min-w-0">
               <div className="text-sm font-semibold truncate">
-                {title ?? "Residence"}
+                {title ?? "CIVIQUE"}
               </div>
               {subtitle && (
                 <div className="text-xs text-muted-foreground truncate">{subtitle}</div>

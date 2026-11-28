@@ -1,0 +1,2 @@
+GRANT SELECT (building_id, community_name, app_name, app_short_name, app_icon_url, community_icon_url, logo_url, primary_color) ON public.building_branding TO anon;
+CREATE POLICY "Public installation branding fields" ON public.building_branding FOR SELECT TO anon USING (true);

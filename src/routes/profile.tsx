@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -31,6 +32,7 @@ import {
 } from "@/lib/resident-media";
 
 export const Route = createFileRoute("/profile")({
+  head: () => pageMetadata("Your resident profile", "Manage your resident profile, interests and privacy preferences."),
   component: ProfilePage,
 });
 

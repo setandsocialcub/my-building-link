@@ -9,6 +9,7 @@ import { lovable } from "@/integrations/lovable";
 import { useBranding } from "@/components/BrandingProvider";
 import { brandingValue } from "@/lib/branding";
 import { friendlyAuthError, validateEmail, validatePassword } from "@/lib/auth-errors";
+import { CiviqueWordmark } from "@/components/CiviqueWordmark";
 
 type Props = {
   /** Optional intro shown above the form */
@@ -94,10 +95,10 @@ export function AuthGate({ title = "Sign in or create an account", subtitle, chi
   if (user) return <>{children(user)}</>;
 
   return (
-    <main className="min-h-screen grid place-items-center bg-gradient-to-br from-background via-background to-muted px-6">
+    <main className="civique-access min-h-screen grid place-items-center bg-background px-6 py-10">
       <form
         onSubmit={onSubmit}
-        className="w-full max-w-sm rounded-2xl border border-border bg-card p-8 shadow-sm space-y-4"
+        className="w-full max-w-sm rounded-lg border border-border bg-card p-6 sm:p-8 shadow-sm space-y-4"
       >
         <div className="flex items-center gap-3">
           {communityLogo ? (
@@ -107,9 +108,7 @@ export function AuthGate({ title = "Sign in or create an account", subtitle, chi
               className="h-11 w-11 rounded-xl object-cover ring-1 ring-border"
             />
           ) : (
-            <div className="h-11 w-11 rounded-xl bg-primary/10 text-primary grid place-items-center text-lg">
-              🏛️
-            </div>
+            <CiviqueWordmark compact />
           )}
           <div className="min-w-0">
             <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground truncate">
@@ -151,6 +150,7 @@ export function AuthGate({ title = "Sign in or create an account", subtitle, chi
         </div>
         <Input
           type="email"
+          aria-label="Email"
           placeholder="Email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -158,6 +158,7 @@ export function AuthGate({ title = "Sign in or create an account", subtitle, chi
         />
         <Input
           type="password"
+          aria-label="Password"
           placeholder="Password (min 8 chars)"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -200,13 +201,14 @@ export function AuthGate({ title = "Sign in or create an account", subtitle, chi
         <Button type="submit" disabled={busy} className="w-full">
           {busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
         </Button>
-        <button
+        <Button
           type="button"
+          variant="ghost"
           onClick={() => setMode(mode === "signup" ? "signin" : "signup")}
           className="text-xs text-muted-foreground hover:text-foreground w-full text-center"
         >
           {mode === "signup" ? "Already have an account? Sign in" : "Need an account? Sign up"}
-        </button>
+        </Button>
         <div className="pt-2 text-center text-[11px] text-muted-foreground space-x-2">
           <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
           <span aria-hidden="true">·</span>

@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, Pin, Plus } from "lucide-react";
@@ -29,6 +30,7 @@ import { useBranding } from "@/components/BrandingProvider";
 import { brandingValue } from "@/lib/branding";
 
 export const Route = createFileRoute("/forum")({
+  head: () => pageMetadata("Community discussions", "Join the discussions in your CIVIQUE community."),
   component: () => (
     <FeatureGate feature="enable_community_board" featureLabel="Community Board">
       <ForumPage />

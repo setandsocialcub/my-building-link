@@ -1,3 +1,5 @@
+import { PLATFORM_COLORS, PLATFORM_NAME, publicBrandName } from "@/lib/brand-identity";
+
 export type BrandingFields = {
   community_name: string | null;
   community_tagline: string | null;
@@ -51,17 +53,17 @@ export function mergeDraft(
 }
 
 export const DEFAULT_BRANDING = {
-  community_name: "OONAH",
+  community_name: PLATFORM_NAME,
   community_tagline: "A hospitality experience for residents",
   custom_tagline: "A hospitality experience for residents",
   welcome_message: "Welcome home",
   homepage_headline: "Welcome home",
   homepage_subheadline: "Your community, curated.",
-  app_name: "OONAH",
-  app_short_name: "OONAH",
-  primary_color: "#0F172A",
-  secondary_color: "#B7A58D",
-  accent_color: "#C97A63",
+  app_name: PLATFORM_NAME,
+  app_short_name: PLATFORM_NAME,
+  primary_color: PLATFORM_COLORS.primary,
+  secondary_color: PLATFORM_COLORS.secondary,
+  accent_color: PLATFORM_COLORS.accent,
 } as const;
 
 
@@ -70,12 +72,17 @@ export function brandingValue<K extends keyof typeof DEFAULT_BRANDING>(
   key: K,
 ): string {
   const v = b?.[key as keyof BuildingBranding];
-  if (typeof v === "string" && v.trim()) return v;
+  if (typeof v === "string" && v.trim()) {
+    if (key === "community_name" || key === "app_name" || key === "app_short_name") {
+      return publicBrandName(v);
+    }
+    return v;
+  }
   // Soft fallbacks between paired fields
   if (key === "community_tagline" && b?.custom_tagline) return b.custom_tagline;
   if (key === "homepage_headline" && b?.welcome_message) return b.welcome_message;
-  if (key === "app_name" && b?.community_name) return b.community_name;
-  if (key === "app_short_name" && b?.community_name) return b.community_name;
+  if (key === "app_name" && b?.community_name) return publicBrandName(b.community_name);
+  if (key === "app_short_name" && b?.community_name) return publicBrandName(b.community_name);
   return DEFAULT_BRANDING[key];
 }
 
@@ -94,15 +101,20 @@ export function applyBrandingStyles(b: BuildingBranding | null | undefined) {
 
   // PWA theme color
   const theme = document.querySelector('meta[name="theme-color"]');
-  if (theme && b?.primary_color) theme.setAttribute("content", b.primary_color);
+  if (theme) theme.setAttribute("content", b?.primary_color || PLATFORM_COLORS.primary);
 
   // Favicon (per-building override)
   if (b?.favicon_url) {
     document
       .querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="shortcut icon"]')
       .forEach((el) => {
-        el.href = b.favicon_url as string;
+        el.href = b.favicon_url || "/favicon.ico";
       });
+  }
+
+  if (!b?.favicon_url) {
+    document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="shortcut icon"]')
+      .forEach((el) => { el.href = "/favicon.ico"; });
   }
 
 
@@ -115,6 +127,10 @@ export function applyBrandingStyles(b: BuildingBranding | null | undefined) {
       document.head.appendChild(manifest);
     }
     manifest.href = `/api/public/manifest/${b.building_id}`;
+  }
+  if (!b?.building_id) {
+    const manifest = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
+    if (manifest) manifest.href = "/manifest.webmanifest";
   }
 
   // Apple touch icon — building app icon when present
@@ -129,10 +145,7 @@ export function applyBrandingStyles(b: BuildingBranding | null | undefined) {
     apple.href = href;
 
     // apple-mobile-web-app-title controls installed name on iOS
-    const appName =
-      (b.app_name && b.app_name.trim()) ||
-      (b.community_name && b.community_name.trim()) ||
-      null;
+    const appName = brandingValue(b, "app_name");
     if (appName) {
       let title = document.querySelector<HTMLMetaElement>(
         'meta[name="apple-mobile-web-app-title"]',
@@ -145,4 +158,10 @@ export function applyBrandingStyles(b: BuildingBranding | null | undefined) {
       title.content = appName;
     }
   }
+  const apple = document.querySelector<HTMLLinkElement>('link[rel="apple-touch-icon"]');
+  if (apple && !b?.app_icon_url && !b?.community_icon_url && !b?.logo_url) {
+    apple.href = "/icons/apple-touch-icon.png";
+  }
+  document.querySelectorAll<HTMLMetaElement>('meta[name="apple-mobile-web-app-title"], meta[name="application-name"]')
+    .forEach((el) => { el.content = brandingValue(b, "app_name"); });
 }

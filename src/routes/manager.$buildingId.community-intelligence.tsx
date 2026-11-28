@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -20,7 +21,7 @@ import { CATEGORIES, PRIORITIES, submissionTypeMeta, type Priority, type Status,
 import { scoreCommunityVoiceSentiment } from "@/lib/api/community-voice-intelligence.functions";
 
 export const Route = createFileRoute("/manager/$buildingId/community-intelligence")({
-  head: () => ({ meta: [{ title: "Community Intelligence™ — Manager" }] }),
+  head: () => pageMetadata("Community intelligence", "Review aggregated engagement and community activity for your assigned property."),
   component: CommunityIntelligence,
 });
 

@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -30,16 +31,7 @@ import { Badge } from "@/components/ui/badge";
 import { loadBuildingPulse, type BuildingPulse } from "@/lib/pulse-analytics";
 
 export const Route = createFileRoute("/pulse/$buildingId")({
-  head: () => ({
-    meta: [
-      { title: "Community Pulse — Analytics" },
-      {
-        name: "description",
-        content:
-          "Privacy-safe community analytics for property managers: engagement, introductions, and circle participation.",
-      },
-    ],
-  }),
+  head: () => pageMetadata("Community Pulse", "Review privacy-conscious community activity and participation insights."),
   component: PulsePage,
 });
 

@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, Users, Sparkles, CalendarDays, Activity, HeartHandshake, BookOpen, TrendingUp, ShieldCheck } from "lucide-react";
@@ -8,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 
 export const Route = createFileRoute("/admin/buildings/$buildingId/analytics")({
-  head: () => ({ meta: [{ title: "Analytics — Building Admin" }] }),
+  head: () => pageMetadata("Property analytics", "Review aggregated activity and engagement in this CIVIQUE property."),
   component: AnalyticsPage,
 });
 

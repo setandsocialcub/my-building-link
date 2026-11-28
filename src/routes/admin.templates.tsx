@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Copy, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
@@ -12,12 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/templates")({
-  head: () => ({
-    meta: [
-      { title: "Building Templates — Super Admin" },
-      { name: "description", content: "Manage building templates." },
-    ],
-  }),
+  head: () => pageMetadata("Property templates", "Manage reusable CIVIQUE property configuration templates."),
   component: TemplatesGate,
 });
 

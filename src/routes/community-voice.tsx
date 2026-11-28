@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
@@ -24,12 +25,7 @@ import {
 } from "@/lib/community-voice";
 
 export const Route = createFileRoute("/community-voice")({
-  head: () => ({
-    meta: [
-      { title: "Community Voice — Notify Management" },
-      { name: "description", content: "Send private conversations, concerns, suggestions and recognitions to your management team." },
-    ],
-  }),
+  head: () => pageMetadata("Community Voice", "Share private feedback, suggestions and recognition with your management team."),
   component: CommunityVoicePage,
 });
 

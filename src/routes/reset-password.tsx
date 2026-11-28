@@ -1,3 +1,5 @@
+import { CiviqueWordmark } from "@/components/CiviqueWordmark";
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { KeyRound, ArrowLeft, Loader2, CheckCircle2 } from "lucide-react";
@@ -9,12 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { friendlyAuthError, validateEmail, validatePassword } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({
-    meta: [
-      { title: "Reset Password" },
-      { name: "description", content: "Reset or update your account password." },
-    ],
-  }),
+  head: () => pageMetadata("Reset your password", "Securely reset or update your CIVIQUE account password."),
   component: ResetPasswordPage,
 });
 
@@ -42,7 +39,7 @@ function ResetPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-background via-background to-muted flex items-center justify-center px-4 py-12">
+    <main className="civique-access min-h-screen bg-background flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <Link
           to="/"
@@ -51,6 +48,7 @@ function ResetPasswordPage() {
           <ArrowLeft className="h-4 w-4" /> Back to home
         </Link>
         <div className="text-center mb-8">
+          <CiviqueWordmark className="mb-7" />
           <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-5">
             <KeyRound className="h-7 w-7" />
           </div>

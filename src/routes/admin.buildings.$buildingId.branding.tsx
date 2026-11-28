@@ -1,14 +1,10 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { WhiteLabelStudio } from "@/components/WhiteLabelStudio";
 
 export const Route = createFileRoute("/admin/buildings/$buildingId/branding")({
-  head: () => ({
-    meta: [
-      { title: "White Label Studio — Super Admin" },
-      { name: "description", content: "Configure enterprise white-label branding for a building." },
-    ],
-  }),
+  head: () => pageMetadata("Administrator brand studio", "Manage independent branding for this CIVIQUE property."),
   component: AdminBrandingPage,
 });
 

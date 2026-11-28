@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -39,16 +40,7 @@ import { cn } from "@/lib/utils";
 import { ConciergeChat } from "@/components/ConciergeChat";
 
 export const Route = createFileRoute("/concierge")({
-  head: () => ({
-    meta: [
-      { title: "Community Concierge™" },
-      {
-        name: "description",
-        content:
-          "A living hospitality concierge — resident picks, curated partners, and neighbors who serve your community.",
-      },
-    ],
-  }),
+  head: () => pageMetadata("Community Concierge", "Discover curated neighborhood recommendations, resident favorites and upcoming experiences."),
   component: ConciergePage,
 });
 

@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { ResidentPageShell } from "@/components/ResidentPageShell";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -19,6 +20,7 @@ import { brandingValue } from "@/lib/branding";
 import { BrandedSectionIntro } from "@/components/BrandedSectionIntro";
 
 export const Route = createFileRoute("/discover")({
+  head: () => pageMetadata("Community Match", "Discover neighbors through shared interests and resident-controlled visibility."),
   component: () => (
     <FeatureGate feature="enable_ai_matching" featureLabel="Community Match">
       <DiscoverPage />

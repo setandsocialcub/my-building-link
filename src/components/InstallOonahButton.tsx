@@ -1,3 +1,5 @@
+import { useBranding } from "@/components/BrandingProvider";
+import { brandingValue } from "@/lib/branding";
 import { useState } from "react";
 import { Download } from "lucide-react";
 
@@ -19,9 +21,11 @@ export function InstallOonahButton({
   className,
   size = "default",
   variant = "default",
-  label = "Install OONAH",
+  label,
   hideWhenInstalled = true,
 }: Props) {
+  const { branding } = useBranding();
+  const appName = brandingValue(branding, "app_name");
   const [open, setOpen] = useState(false);
   const { isInstalled } = usePwaInstall();
 
@@ -39,7 +43,7 @@ export function InstallOonahButton({
         }}
       >
         <Download className="h-4 w-4" />
-        {label}
+        {label ?? `Install ${appName}`}
       </Button>
       <InstallOonahModal open={open} onOpenChange={setOpen} />
     </>

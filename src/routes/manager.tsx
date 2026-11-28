@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, useNavigate, Outlet, useMatches } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Shield, Loader2, CheckCircle2, ArrowRight, Building2 } from "lucide-react";
@@ -6,12 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/manager")({
-  head: () => ({
-    meta: [
-      { title: "Property Manager — Enter Code" },
-      { name: "description", content: "Claim your building manager access." },
-    ],
-  }),
+  head: () => pageMetadata("Manager property access", "Use your manager invitation to access your assigned property."),
   component: ManagerEntry,
 });
 

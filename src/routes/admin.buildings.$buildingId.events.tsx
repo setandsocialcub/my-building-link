@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, Plus, Trash2, X } from "lucide-react";
@@ -34,7 +35,7 @@ import {
 } from "@/components/ui/table";
 
 export const Route = createFileRoute("/admin/buildings/$buildingId/events")({
-  head: () => ({ meta: [{ title: "Events — Building Admin" }] }),
+  head: () => pageMetadata("Property experiences", "Manage experiences for this CIVIQUE property."),
   component: EventsPage,
 });
 

@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ResidentPageShell } from "@/components/ResidentPageShell";
 import { useEffect, useMemo, useState } from "react";
@@ -27,6 +28,7 @@ import { brandingValue } from "@/lib/branding";
 import { BrandedSectionIntro } from "@/components/BrandedSectionIntro";
 
 export const Route = createFileRoute("/events")({
+  head: () => pageMetadata("Community experiences", "Discover upcoming experiences and manage your community registrations."),
   component: () => (
     <FeatureGate feature="enable_experiences" featureLabel="Experiences">
       <EventsPage />

@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ResidentPageShell } from "@/components/ResidentPageShell";
 import { useEffect, useMemo, useState } from "react";
@@ -11,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { FeatureGate } from "@/components/FeatureGate";
 
 export const Route = createFileRoute("/messages")({
+  head: () => pageMetadata("Community conversations", "Your private CIVIQUE community conversations."),
   component: () => (
     <FeatureGate feature="enable_conversations" featureLabel="Conversations">
       <MessagesInboxPage />

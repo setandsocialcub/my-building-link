@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ResidentPageShell } from "@/components/ResidentPageShell";
 import { FeatureGate } from "@/components/FeatureGate";
@@ -26,6 +27,7 @@ import { brandingValue } from "@/lib/branding";
 import { BrandedSectionIntro } from "@/components/BrandedSectionIntro";
 
 export const Route = createFileRoute("/marketplace")({
+  head: () => pageMetadata("Resident exchange", "Browse and share listings within your resident community."),
   component: () => (
     <FeatureGate feature="enable_resident_exchange" featureLabel="Resident Exchange">
       <MarketplacePage />

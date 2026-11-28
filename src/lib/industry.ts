@@ -1,7 +1,7 @@
 /**
  * Industry Mode — adapts platform terminology per vertical.
  *
- * OONAH powers many hospitality verticals. Each has its own vocabulary
+ * CIVIQUE serves many hospitality verticals. Each has its own vocabulary
  * for "the person", "the place", and "the operator". Change these labels
  * here and every surface that uses `useIndustryTerms()` follows.
  */

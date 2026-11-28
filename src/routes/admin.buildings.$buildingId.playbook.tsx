@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, Plus, Trash2, CheckCircle2, Circle, Sparkles } from "lucide-react";
@@ -10,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/admin/buildings/$buildingId/playbook")({
-  head: () => ({ meta: [{ title: "Community Playbook — Building Admin" }] }),
+  head: () => pageMetadata("Property playbook", "Manage this property’s community playbook."),
   component: PlaybookPage,
 });
 

@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Copy, Plus, LogOut, Settings, Activity, FileText, Sparkles, LayoutTemplate, QrCode, Users } from "lucide-react";
@@ -32,12 +33,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/admin/")({
-  head: () => ({
-    meta: [
-      { title: "Super Admin — Buildings" },
-      { name: "description", content: "Manage buildings and access codes." },
-    ],
-  }),
+  head: () => pageMetadata("Property portfolio", "Manage your CIVIQUE properties and invitation access."),
   component: AdminGate,
 });
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Sparkles, X, Download } from "lucide-react";
+import { X, Download } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { InstallOonahModal } from "@/components/InstallOonahModal";
@@ -55,57 +55,45 @@ export function InstallHeroBanner() {
   return (
     <>
       <section
-        aria-label="Install OONAH"
-        className="relative mx-auto w-full max-w-3xl animate-fade-in"
+        aria-label="Install CIVIQUE"
+        className="relative mx-auto w-full"
       >
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-primary/10 via-card/60 to-accent/10 backdrop-blur-xl p-6 sm:p-8 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.4)]">
-          {/* Decorative glows */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -top-20 -left-16 h-56 w-56 rounded-full bg-primary/25 blur-3xl"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -bottom-24 -right-16 h-56 w-56 rounded-full bg-accent/20 blur-3xl"
-          />
+        <div className="relative border-y border-border py-5 pr-10">
 
-          <button
+          <Button
+            size="icon"
+            variant="ghost"
             type="button"
             onClick={dismiss}
             aria-label="Dismiss install banner"
-            className="absolute top-3 right-3 z-10 rounded-full p-1.5 text-muted-foreground/80 hover:text-foreground hover:bg-white/5 transition-colors"
+            className="absolute top-3 right-0 h-8 w-8 text-muted-foreground hover:text-foreground"
           >
             <X className="h-4 w-4" />
-          </button>
+          </Button>
 
-          <div className="relative flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6">
-            <div className="h-14 w-14 shrink-0 rounded-2xl bg-primary/15 text-primary grid place-items-center ring-1 ring-primary/25">
-              <Sparkles className="h-6 w-6" />
-            </div>
-
+          <div className="relative flex items-center gap-4">
             <div className="flex-1 min-w-0">
-              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
-                Take OONAH With You
+              <h2 className="text-lg font-semibold text-foreground">
+                Your community, close by.
               </h2>
-              <p className="mt-1.5 text-sm sm:text-[15px] text-muted-foreground leading-relaxed">
-                Install OONAH for a faster, app-like experience and stay connected to your
-                community wherever you are.
+              <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
+                CIVIQUE on your home screen.
               </p>
 
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button
                   size="sm"
                   onClick={openInstall}
-                  className="h-10 px-4 rounded-xl gap-2 shadow-sm"
+                  className="h-9 px-3 gap-2"
                 >
                   <Download className="h-4 w-4" />
-                  Install OONAH
+                  Install CIVIQUE
                 </Button>
                 <Button
                   size="sm"
                   variant="ghost"
                   onClick={openLearnMore}
-                  className="h-10 px-4 rounded-xl"
+                  className="h-9 px-3"
                 >
                   Learn More
                 </Button>

@@ -1,0 +1,2 @@
+REVOKE ALL PRIVILEGES ON TABLE public.building_branding FROM anon;
+GRANT SELECT (building_id, community_name, app_name, app_short_name, app_icon_url, community_icon_url, logo_url, primary_color) ON public.building_branding TO anon;

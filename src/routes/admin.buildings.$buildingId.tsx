@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
@@ -25,12 +26,7 @@ import { cn } from "@/lib/utils";
 import { RoleAwareBackButton } from "@/components/RoleAwareBackButton";
 
 export const Route = createFileRoute("/admin/buildings/$buildingId")({
-  head: () => ({
-    meta: [
-      { title: "Building Administration — Super Admin" },
-      { name: "description", content: "Manage a building workspace." },
-    ],
-  }),
+  head: () => pageMetadata("Property administration", "Administer a CIVIQUE property without changing other properties."),
   component: BuildingAdminLayout,
 });
 

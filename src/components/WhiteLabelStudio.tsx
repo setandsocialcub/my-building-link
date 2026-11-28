@@ -477,7 +477,7 @@ function PwaPanel({ buildingId }: { buildingId: string }) {
       <h3 className="font-serif text-lg">Installed app</h3>
       <p className="text-sm text-muted-foreground">
         This building has its own PWA manifest, so residents who install the app to their home
-        screen see this community's name, icon, and theme color — not "OONAH".
+        screen see this community's name, icon, and theme color.
       </p>
       <div className="rounded-md border border-border bg-muted/40 p-3 text-xs font-mono">
         {manifestUrl}

@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -37,15 +38,7 @@ import {
 } from "@/lib/industry";
 
 export const Route = createFileRoute("/admin/clients")({
-  head: () => ({
-    meta: [
-      { title: "Clients — Super Admin" },
-      {
-        name: "description",
-        content: "Manage enterprise clients (Greystar, Related, Aman) and their portfolio buildings.",
-      },
-    ],
-  }),
+  head: () => pageMetadata("Clients and portfolios", "Manage clients and their CIVIQUE property portfolios."),
   component: ClientsPage,
 });
 

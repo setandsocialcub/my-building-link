@@ -18,7 +18,7 @@ export function LegalFooter({ className = "" }: { className?: string }) {
           Community Standards
         </Link>
       </nav>
-      <p className="mt-3">© {new Date().getFullYear()} Residence</p>
+      <p className="mt-3">© {new Date().getFullYear()} CIVIQUE</p>
     </footer>
   );
 }

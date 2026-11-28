@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
@@ -11,7 +12,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/manager/$buildingId/recognition")({
-  head: () => ({ meta: [{ title: "Staff Recognition — Manager" }] }),
+  head: () => pageMetadata("Staff recognition", "Review recognition shared by residents of your assigned community."),
   component: RecognitionDashboard,
 });
 

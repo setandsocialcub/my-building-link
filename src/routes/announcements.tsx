@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { ResidentPageShell } from "@/components/ResidentPageShell";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
@@ -10,6 +11,7 @@ import { useBranding } from "@/components/BrandingProvider";
 import { brandingValue } from "@/lib/branding";
 
 export const Route = createFileRoute("/announcements")({
+  head: () => pageMetadata("Community updates", "Read the latest announcements and updates from your community."),
   component: AnnouncementsPage,
 });
 

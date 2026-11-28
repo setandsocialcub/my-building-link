@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import {
   applyBrandingStyles,
@@ -40,6 +41,9 @@ export function useBranding() {
  * `setPreviewDraft` without affecting other residents.
  */
 export function BrandingProvider({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const requestVersion = useRef(0);
+  const previewDraftRef = useRef<Partial<BrandingFields> | null>(null);
   const [branding, setBranding] = useState<BuildingBranding | null>(null);
   const [buildingId, setBuildingId] = useState<string | null>(null);
   const [clientId, setClientId] = useState<string | null>(null);
@@ -49,9 +53,9 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
   const resolveBuildingId = async (): Promise<string | null> => {
     if (typeof window !== "undefined") {
       const m = window.location.pathname.match(
-        /\/(?:building|manager|admin\/buildings)\/([0-9a-f-]{36})/i,
+        /\/(?:building|manager|onboarding|pulse|admin\/buildings)\/([0-9a-f-]{36})/i,
       );
-      if (m) return m[1];
+      if (m?.[1]) return m[1];
     }
     const { data: auth } = await supabase.auth.getUser();
     if (!auth?.user) return null;
@@ -67,12 +71,13 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     applyBrandingStyles(draft ? mergeDraft(b, draft) : b);
   };
 
-  const load = async (bid: string | null) => {
+  const load = async (bid: string | null, version: number) => {
+    if (version !== requestVersion.current) return;
     if (!bid) {
       setBranding(null);
       setClientId(null);
       setIndustry(null);
-      applyEffective(null, previewDraft);
+      applyEffective(null, null);
       return;
     }
     const [{ data: brandingData }, { data: bldg }] = await Promise.all([
@@ -87,25 +92,33 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
         .eq("id", bid)
         .maybeSingle(),
     ]);
+    if (version !== requestVersion.current) return;
     const b = (brandingData as BuildingBranding | null) ?? null;
     setBranding(b);
     setClientId((bldg?.client_id as string | null) ?? null);
     setIndustry((bldg?.industry_type as IndustryType | null) ?? null);
-    applyEffective(b, previewDraft);
+    applyEffective(b, previewDraftRef.current);
   };
 
   const refresh = async () => {
+    const version = ++requestVersion.current;
     const bid = await resolveBuildingId();
+    if (version !== requestVersion.current) return;
     setBuildingId(bid);
-    await load(bid);
+    await load(bid, version);
   };
 
   const setPreviewDraft = (draft: Partial<BrandingFields> | null) => {
+    previewDraftRef.current = draft;
     setPreviewDraftState(draft);
     applyEffective(branding, draft);
   };
 
   useEffect(() => {
+    previewDraftRef.current = null;
+    setPreviewDraftState(null);
+    setBranding(null);
+    applyEffective(null, null);
     void refresh();
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
@@ -119,9 +132,10 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
       sub.subscription.unsubscribe();
       window.removeEventListener("popstate", onNav);
       window.removeEventListener("branding:changed", onNav as EventListener);
+      requestVersion.current += 1;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     if (!buildingId) return;

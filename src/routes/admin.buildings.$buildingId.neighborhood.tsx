@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -32,7 +33,7 @@ import { Switch } from "@/components/ui/switch";
 import { CONCIERGE_CATEGORIES } from "@/lib/concierge";
 
 export const Route = createFileRoute("/admin/buildings/$buildingId/neighborhood")({
-  head: () => ({ meta: [{ title: "Community Concierge™ — Admin" }] }),
+  head: () => pageMetadata("Concierge curation", "Curate approved recommendations and resident suggestions for this property."),
   component: ConciergeAdminPage,
 });
 
@@ -388,7 +389,7 @@ function ConciergeAdminPage() {
                     onChange={(e) =>
                       setDraft({ ...draft, perk_description: e.target.value })
                     }
-                    placeholder="e.g. 15% off for OONAH residents — mention 'concierge' at checkout."
+                    placeholder="e.g. 15% off for CIVIQUE residents — mention 'concierge' at checkout."
                   />
                 )}
               </div>

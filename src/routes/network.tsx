@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -31,16 +32,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/network")({
-  head: () => ({
-    meta: [
-      { title: "Community Network™ — Discover the people in your building" },
-      {
-        name: "description",
-        content:
-          "Discover neighbors, professionals, and community experts inside your building — privately and by invitation.",
-      },
-    ],
-  }),
+  head: () => pageMetadata("Community Network", "Discover neighbors and community expertise through opt-in resident profiles."),
   component: NetworkPage,
 });
 

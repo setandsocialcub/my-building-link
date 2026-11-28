@@ -139,7 +139,7 @@ export function LegalAcceptanceGate({
             </div>
             <div>
               <p className="text-[11px] uppercase tracking-widest text-muted-foreground">
-                Welcome to OONAH
+                Welcome to CIVIQUE
               </p>
               <h2 className="font-serif text-2xl font-semibold leading-tight">
                 Please review &amp; accept

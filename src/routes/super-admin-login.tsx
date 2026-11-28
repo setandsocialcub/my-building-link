@@ -1,3 +1,5 @@
+import { CiviqueWordmark } from "@/components/CiviqueWordmark";
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Shield, ArrowLeft, Loader2 } from "lucide-react";
@@ -10,12 +12,7 @@ import { GoogleSignInButton, AuthDivider } from "@/components/auth/GoogleSignInB
 import { friendlyAuthError, validateEmail, validatePassword } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/super-admin-login")({
-  head: () => ({
-    meta: [
-      { title: "System Admin — Sign In" },
-      { name: "description", content: "Secure access for system administrators." },
-    ],
-  }),
+  head: () => pageMetadata("Administrator sign in", "Secure CIVIQUE access for authorized platform administrators."),
   component: SuperAdminLogin,
 });
 
@@ -50,7 +47,7 @@ function SuperAdminLogin() {
   };
 
   return (
-    <main className="min-h-screen bg-background flex items-center justify-center px-4 py-12">
+    <main className="civique-access min-h-screen bg-background flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
         <Link
           to="/"
@@ -59,6 +56,7 @@ function SuperAdminLogin() {
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
         <div className="text-center mb-8">
+          <CiviqueWordmark className="mb-7" />
           <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-foreground/5 text-foreground mb-4">
             <Shield className="h-6 w-6" />
           </div>

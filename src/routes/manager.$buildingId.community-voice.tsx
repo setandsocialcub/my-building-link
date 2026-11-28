@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { formatDistanceToNow } from "date-fns";
@@ -37,7 +38,7 @@ import {
 } from "@/lib/community-voice";
 
 export const Route = createFileRoute("/manager/$buildingId/community-voice")({
-  head: () => ({ meta: [{ title: "Community Voice — Manager Dashboard" }] }),
+  head: () => pageMetadata("Management feedback inbox", "Review private resident feedback and respond within your assigned property."),
   component: ManagerCommunityVoice,
 });
 

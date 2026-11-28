@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, ShieldCheck, Sparkles } from "lucide-react";
@@ -20,9 +21,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/network/edit")({
-  head: () => ({
-    meta: [{ title: "My Community Network profile" }],
-  }),
+  head: () => pageMetadata("Your Network profile", "Manage your optional community profile and visibility preferences."),
   component: NetworkEditPage,
 });
 

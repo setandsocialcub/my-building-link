@@ -1,3 +1,5 @@
+import { CiviqueWordmark } from "@/components/CiviqueWordmark";
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Building2, ArrowLeft, Loader2 } from "lucide-react";
@@ -17,16 +19,7 @@ import {
 } from "@/lib/auth-errors";
 
 export const Route = createFileRoute("/manager-auth")({
-  head: () => ({
-    meta: [
-      { title: "Property Management Portal — Sign In" },
-      {
-        name: "description",
-        content:
-          "Sign in or create a property manager account to manage your building.",
-      },
-    ],
-  }),
+  head: () => pageMetadata("Property management sign in", "Sign in or create your property manager account with CIVIQUE."),
   component: ManagerAuthPage,
 });
 
@@ -45,7 +38,7 @@ function ManagerAuthPage() {
   }, [navigate]);
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-background via-background to-muted flex items-center justify-center px-4 py-12">
+    <main className="civique-access min-h-screen bg-background flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md">
         <Link
           to="/"
@@ -54,6 +47,7 @@ function ManagerAuthPage() {
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
         <div className="text-center mb-8">
+          <CiviqueWordmark className="mb-7" />
           <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-5">
             <Building2 className="h-7 w-7" />
           </div>

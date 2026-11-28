@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, Save, Eye, ExternalLink, ShieldCheck } from "lucide-react";
@@ -21,7 +22,7 @@ import {
 } from "@/lib/building-legal";
 
 export const Route = createFileRoute("/admin/buildings/$buildingId/legal")({
-  head: () => ({ meta: [{ title: "Legal Center — Building Admin" }] }),
+  head: () => pageMetadata("Property legal center", "Manage this property’s legal documents and published versions."),
   component: LegalCenter,
 });
 

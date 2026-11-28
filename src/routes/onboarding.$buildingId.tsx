@@ -1,3 +1,5 @@
+import { CiviqueWordmark } from "@/components/CiviqueWordmark";
+import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Loader2, Sparkles } from "lucide-react";
@@ -15,6 +17,7 @@ import { PrivacyLevelPicker } from "@/components/PrivacyLevelPicker";
 import type { PrivacyLevel } from "@/lib/privacy";
 
 export const Route = createFileRoute("/onboarding/$buildingId")({
+  head: () => pageMetadata("Welcome to your community", "Set up your resident profile and interests in CIVIQUE."),
   component: OnboardingRoute,
 });
 
@@ -238,8 +241,9 @@ function OnboardingPage({ buildingId, user }: { buildingId: string; user: User }
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-background via-background to-muted px-4 py-12">
+    <main className="civique-access min-h-screen bg-background px-4 py-12">
       <div className="max-w-xl mx-auto">
+        <div className="mb-8"><CiviqueWordmark /></div>
         <Link
           to="/"
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground mb-8"

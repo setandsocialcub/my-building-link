@@ -567,7 +567,7 @@ export function BrandingEditor({ buildingId }: { buildingId: string }) {
           <h2 className="font-serif text-xl text-foreground">Custom domain</h2>
           <p className="text-sm text-muted-foreground">
             Optional. Reserve a custom domain for this community (e.g. <code>app.parker.com</code>).
-            DNS setup is coordinated separately by the Residence team.
+            DNS setup is coordinated separately by the CIVIQUE team.
           </p>
         </header>
         <Input
@@ -583,7 +583,7 @@ export function BrandingEditor({ buildingId }: { buildingId: string }) {
         <header>
           <h2 className="font-serif text-xl text-foreground">Footer attribution</h2>
           <p className="text-sm text-muted-foreground">
-            Show a subtle "Powered by Residence" line in resident footers.
+            Show a subtle "CIVIQUE" line in resident footers.
           </p>
         </header>
         <label className="inline-flex items-center gap-3 text-sm">
@@ -593,7 +593,7 @@ export function BrandingEditor({ buildingId }: { buildingId: string }) {
             onChange={(e) => setPoweredBy(e.target.checked)}
             className="h-4 w-4 rounded border-border accent-primary"
           />
-          Show "Powered by Residence" in footer
+          Show "CIVIQUE" in footer
         </label>
       </section>
 

@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795895887188,
+      "tag": "0000_public_manifest_branding_projection",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795896165586,
+      "tag": "0001_restrict_public_manifest_branding_columns",
+      "breakpoints": true
+    }
+  ]
+}
