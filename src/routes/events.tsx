@@ -26,6 +26,8 @@ import { FeatureGate } from "@/components/FeatureGate";
 import { useBranding } from "@/components/BrandingProvider";
 import { brandingValue } from "@/lib/branding";
 import { BrandedSectionIntro } from "@/components/BrandedSectionIntro";
+import { Link } from "@tanstack/react-router";
+import { EXPERIENCE_CATEGORIES, registrationOutcome, seatsLeft } from "@/lib/experiences";
 
 export const Route = createFileRoute("/events")({
   head: () => pageMetadata("Community experiences", "Discover upcoming experiences and manage your community registrations."),
@@ -46,17 +48,26 @@ type EventRow = {
   starts_at: string;
   capacity: number | null;
   cover_emoji: string;
-  status: "pending" | "published";
+  status: "pending" | "published" | "cancelled";
+  category: string | null;
+  image_url: string | null;
+  group_id: string | null;
+  requirements: string | null;
+  cancellation_reason: string | null;
 };
 
-type RsvpStatus = "going" | "maybe" | "not_going";
+type RsvpStatus = "going" | "maybe" | "not_going" | "waitlisted";
 
 type RsvpRow = {
   id: string;
   event_id: string;
   profile_id: string;
   status: RsvpStatus;
+  checked_in_at: string | null;
+  rating: number | null;
+  feedback: string | null;
 };
+const RSVP_COLS = "id, event_id, profile_id, status, checked_in_at, rating, feedback";
 
 const COVER_EMOJIS = ["🏢", "🎉", "🍕", "🎬", "🧘", "🏋️", "🐶", "🎨"];
 
@@ -86,21 +97,34 @@ function EventsPage() {
   const [time, setTime] = useState("19:00");
   const [capacity, setCapacity] = useState("");
   const [emoji, setEmoji] = useState(COVER_EMOJIS[0]);
+  const [category, setCategory] = useState<string>("");
+  const [imageUrl, setImageUrl] = useState("");
+  const [requirements, setRequirements] = useState("");
+  const [groupId, setGroupId] = useState("");
+  const [circles, setCircles] = useState<{ id: string; name: string; emoji: string | null }[]>([]);
+  const [filter, setFilter] = useState<string>("All");
 
   const loadAll = async (meProfileId: string, bId: string) => {
-    const [{ data: evs }, { data: rs }] = await Promise.all([
+    const [{ data: evs }, { data: rs }, { data: gs }] = await Promise.all([
       supabase
         .from("events")
         .select(
-          "id, building_id, created_by, title, description, location, starts_at, capacity, cover_emoji, status",
+          "id, building_id, created_by, title, description, location, starts_at, capacity, cover_emoji, status, category, image_url, group_id, requirements, cancellation_reason",
         )
         .eq("building_id", bId)
         .order("starts_at", { ascending: true }),
       supabase
         .from("event_rsvps")
-        .select("id, event_id, profile_id, status")
+        .select(RSVP_COLS)
         .eq("building_id", bId),
+      supabase
+        .from("groups")
+        .select("id, name, emoji")
+        .eq("building_id", bId)
+        .is("archived_at", null)
+        .order("name"),
     ]);
+    setCircles((gs ?? []) as { id: string; name: string; emoji: string | null }[]);
     setEvents(((evs ?? []) as EventRow[]));
     setRsvps(((rs ?? []) as RsvpRow[]));
   };
@@ -146,8 +170,13 @@ function EventsPage() {
 
   const now = Date.now();
   const upcoming = useMemo(
-    () => events.filter((e) => new Date(e.starts_at).getTime() >= now),
-    [events, now],
+    () =>
+      events.filter(
+        (e) =>
+          new Date(e.starts_at).getTime() >= now &&
+          (filter === "All" || e.category === filter),
+      ),
+    [events, now, filter],
   );
   const past = useMemo(
     () =>
@@ -183,7 +212,7 @@ function EventsPage() {
         .from("event_rsvps")
         .update({ status })
         .eq("id", existing.id)
-        .select("id, event_id, profile_id, status")
+        .select(RSVP_COLS)
         .single();
       if (error || !data) {
         toast.error("Could not update RSVP.");
@@ -201,14 +230,48 @@ function EventsPage() {
           building_id: buildingId,
           status,
         })
-        .select("id, event_id, profile_id, status")
+        .select(RSVP_COLS)
         .single();
       if (error || !data) {
-        toast.error("Could not RSVP.");
+        toast.error(error?.message ?? "Could not register.");
         return;
       }
       setRsvps((prev) => [...prev, data as RsvpRow]);
+      if ((data as RsvpRow).status === "waitlisted") {
+        toast.message("This experience is full — you're on the waitlist. We'll notify you if a spot opens.");
+      } else if (status === "going") {
+        toast.success("You're registered.");
+      }
     }
+    // Refresh so waitlist promotions are reflected.
+    await loadAll(meId, buildingId);
+  };
+
+  const cancelRegistration = async (event: EventRow) => {
+    const existing = rsvpFor(event.id);
+    if (!existing || !meId || !buildingId) return;
+    const { error } = await supabase.from("event_rsvps").delete().eq("id", existing.id);
+    if (error) {
+      toast.error("Could not cancel your registration.");
+      return;
+    }
+    toast.success("Registration cancelled.");
+    await loadAll(meId, buildingId);
+  };
+
+  const submitFeedback = async (event: EventRow, rating: number, text: string) => {
+    const existing = rsvpFor(event.id);
+    if (!existing || !meId || !buildingId) return;
+    const { error } = await supabase
+      .from("event_rsvps")
+      .update({ rating, feedback: text.trim() || null })
+      .eq("id", existing.id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Thank you for your feedback.");
+    await loadAll(meId, buildingId);
   };
 
   const resetForm = () => {
@@ -219,6 +282,10 @@ function EventsPage() {
     setTime("19:00");
     setCapacity("");
     setEmoji(COVER_EMOJIS[0]);
+    setCategory("");
+    setImageUrl("");
+    setRequirements("");
+    setGroupId("");
   };
 
   const handleCreate = async () => {
@@ -231,6 +298,10 @@ function EventsPage() {
     const starts = new Date(date);
     starts.setHours(hh || 0, mm || 0, 0, 0);
 
+    if (imageUrl.trim() && !/^https:\/\//.test(imageUrl.trim())) {
+      toast.error("Image link must start with https://");
+      return;
+    }
     setSubmitting(true);
     const { error } = await supabase.from("events").insert({
       building_id: buildingId,
@@ -241,6 +312,10 @@ function EventsPage() {
       starts_at: starts.toISOString(),
       capacity: capacity ? parseInt(capacity, 10) : null,
       cover_emoji: emoji,
+      category: category || null,
+      image_url: imageUrl.trim() || null,
+      requirements: requirements.trim() || null,
+      group_id: groupId || null,
     });
     setSubmitting(false);
     if (error) {
@@ -279,6 +354,20 @@ function EventsPage() {
         description={`Dinners, tastings, classes, and quiet moments hosted by ${community} and its residents. Reserve your spot or host one of your own.`}
       />
 
+      <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+        {["All", ...EXPERIENCE_CATEGORIES].map((c) => (
+          <Button
+            key={c}
+            size="sm"
+            variant={filter === c ? "default" : "outline"}
+            aria-pressed={filter === c}
+            onClick={() => setFilter(c)}
+          >
+            {c}
+          </Button>
+        ))}
+      </div>
+
       {loading ? (
         <div className="flex items-center justify-center py-20 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin" />
@@ -296,8 +385,12 @@ function EventsPage() {
                   key={ev.id}
                   event={ev}
                   myRsvp={rsvpFor(ev.id)?.status ?? null}
+                  myRsvpRow={rsvpFor(ev.id)}
                   goingCount={goingCount(ev.id)}
+                  circle={circles.find((c) => c.id === ev.group_id) ?? null}
                   onRsvp={(s) => handleRsvp(ev, s)}
+                  onCancel={() => cancelRegistration(ev)}
+                  onFeedback={(r, t) => submitFeedback(ev, r, t)}
                 />
               ))}
             </ul>
@@ -323,8 +416,12 @@ function EventsPage() {
                       key={ev.id}
                       event={ev}
                       myRsvp={rsvpFor(ev.id)?.status ?? null}
+                      myRsvpRow={rsvpFor(ev.id)}
                       goingCount={goingCount(ev.id)}
+                      circle={circles.find((c) => c.id === ev.group_id) ?? null}
                       onRsvp={(s) => handleRsvp(ev, s)}
+                      onCancel={() => cancelRegistration(ev)}
+                      onFeedback={(r, t) => submitFeedback(ev, r, t)}
                       past
                     />
                   ))}
@@ -370,6 +467,55 @@ function EventsPage() {
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="exp-category" className="mb-1 block text-xs font-medium text-muted-foreground">
+                  Category
+                </label>
+                <select
+                  id="exp-category"
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                >
+                  <option value="">Choose a category</option>
+                  {EXPERIENCE_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="exp-circle" className="mb-1 block text-xs font-medium text-muted-foreground">
+                  Related Circle (optional)
+                </label>
+                <select
+                  id="exp-circle"
+                  value={groupId}
+                  onChange={(e) => setGroupId(e.target.value)}
+                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                >
+                  <option value="">None</option>
+                  {circles.map((c) => (
+                    <option key={c.id} value={c.id}>{c.emoji ? `${c.emoji} ` : ""}{c.name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="exp-image" className="mb-1 block text-xs font-medium text-muted-foreground">
+                Image link (optional)
+              </label>
+              <Input id="exp-image" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://…" />
+            </div>
+
+            <div>
+              <label htmlFor="exp-req" className="mb-1 block text-xs font-medium text-muted-foreground">
+                Who can join / what's required (optional)
+              </label>
+              <Input id="exp-req" value={requirements} onChange={(e) => setRequirements(e.target.value)} maxLength={500} placeholder="Ages 21+, bring a yoga mat" />
             </div>
 
             <div>
@@ -492,84 +638,127 @@ function EventsPage() {
 function EventCard({
   event,
   myRsvp,
+  myRsvpRow,
   goingCount,
+  circle,
   onRsvp,
+  onCancel,
+  onFeedback,
   past = false,
 }: {
   event: EventRow;
   myRsvp: RsvpStatus | null;
+  myRsvpRow: RsvpRow | null;
   goingCount: number;
+  circle: { id: string; name: string; emoji: string | null } | null;
   onRsvp: (status: RsvpStatus) => void;
+  onCancel: () => void;
+  onFeedback: (rating: number, text: string) => void;
   past?: boolean;
 }) {
+  const [rating, setRating] = useState(myRsvpRow?.rating ?? 0);
+  const [text, setText] = useState(myRsvpRow?.feedback ?? "");
   const statusLabel: Record<RsvpStatus, string> = {
-    going: "Going",
-    maybe: "Maybe",
+    going: "Registered",
+    maybe: "Interested",
     not_going: "Not going",
+    waitlisted: "Waitlisted",
   };
+  const cancelled = event.status === "cancelled";
+  const left = seatsLeft(event.capacity, goingCount);
+  const outcome = registrationOutcome(event.capacity, goingCount);
+  const registered = myRsvp === "going" || myRsvp === "waitlisted";
+  const canReview = past && myRsvp === "going" && !cancelled;
 
   return (
     <li className="overflow-hidden rounded-xl border border-border bg-card">
+      {event.image_url && (
+        <img src={event.image_url} alt="" loading="lazy" className="aspect-[16/7] w-full object-cover" />
+      )}
       <div className="flex items-center gap-4 border-b border-border bg-muted/30 p-5">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-background text-3xl">
-          {event.cover_emoji}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-xl font-semibold text-foreground">
-              {event.title}
-            </h3>
-            {event.status === "pending" && (
-              <Badge variant="outline">Pending review</Badge>
-            )}
-            {myRsvp && (
-              <Badge variant="secondary">{statusLabel[myRsvp]}</Badge>
-            )}
+        {!event.image_url && (
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-background text-3xl">
+            {event.cover_emoji}
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {formatWhen(event.starts_at)}
-          </p>
-          {event.location && (
-            <p className="text-sm text-muted-foreground">{event.location}</p>
+        )}
+        <div className="min-w-0 flex-1">
+          {event.category && (
+            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{event.category}</p>
           )}
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-xl font-semibold text-foreground">{event.title}</h3>
+            {event.status === "pending" && <Badge variant="outline">Pending review</Badge>}
+            {cancelled && <Badge variant="destructive">Cancelled</Badge>}
+            {myRsvp && !cancelled && <Badge variant="secondary">{statusLabel[myRsvp]}</Badge>}
+            {myRsvpRow?.checked_in_at && <Badge variant="outline">Checked in</Badge>}
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">{formatWhen(event.starts_at)}</p>
+          {event.location && <p className="text-sm text-muted-foreground">{event.location}</p>}
         </div>
       </div>
       <div className="space-y-4 p-5">
+        {cancelled && event.cancellation_reason && (
+          <p className="text-sm text-destructive">{event.cancellation_reason}</p>
+        )}
         {event.description && (
-          <p className="whitespace-pre-wrap text-sm text-foreground">
-            {event.description}
-          </p>
+          <p className="whitespace-pre-wrap text-sm text-foreground">{event.description}</p>
+        )}
+        {event.requirements && (
+          <p className="text-sm text-muted-foreground"><span className="font-medium text-foreground">Requirements:</span> {event.requirements}</p>
+        )}
+        {circle && (
+          <Link to="/groups" className="inline-flex text-sm font-medium text-primary underline-offset-4 hover:underline">
+            Related Circle: {circle.emoji ? `${circle.emoji} ` : ""}{circle.name}
+          </Link>
         )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
-            {goingCount} going{event.capacity ? ` · ${event.capacity} cap` : ""}
+            {goingCount} registered
+            {left !== null ? ` · ${left === 0 ? "Full — waitlist open" : `${left} spots left`}` : ""}
           </p>
-          {!past && (
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                variant={myRsvp === "going" ? "default" : "outline"}
-                onClick={() => onRsvp("going")}
-              >
-                Going ✓
-              </Button>
-              <Button
-                size="sm"
-                variant={myRsvp === "maybe" ? "default" : "outline"}
-                onClick={() => onRsvp("maybe")}
-              >
-                Maybe ~
-              </Button>
-              <Button
-                size="sm"
-                variant={myRsvp === "not_going" ? "default" : "outline"}
-                onClick={() => onRsvp("not_going")}
-              >
-                Not Going ✗
-              </Button>
+          {!past && !cancelled && event.status === "published" && (
+            <div className="flex flex-wrap gap-2">
+              {registered ? (
+                <Button size="sm" variant="outline" onClick={onCancel}>
+                  {myRsvp === "waitlisted" ? "Leave waitlist" : "Cancel registration"}
+                </Button>
+              ) : (
+                <>
+                  <Button size="sm" onClick={() => onRsvp("going")}>
+                    {outcome === "waitlisted" ? "Join waitlist" : "Register"}
+                  </Button>
+                  <Button size="sm" variant={myRsvp === "maybe" ? "default" : "outline"} onClick={() => onRsvp("maybe")}>
+                    Interested
+                  </Button>
+                </>
+              )}
             </div>
           )}
         </div>
+        {canReview && (
+          <div className="space-y-2 rounded-lg border border-border p-4">
+            <p className="text-sm font-medium text-foreground">How was it?</p>
+            <div className="flex gap-1" role="radiogroup" aria-label="Rating">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  role="radio"
+                  aria-checked={rating === n}
+                  aria-label={`${n} of 5`}
+                  onClick={() => setRating(n)}
+                  className={cn("text-2xl", n <= rating ? "text-primary" : "text-muted-foreground/40")}
+                >
+                  ★
+                </button>
+              ))}
+            </div>
+            <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={1000} placeholder="Share anything the team should know (optional)" />
+            <Button size="sm" disabled={rating === 0} onClick={() => onFeedback(rating, text)}>
+              {myRsvpRow?.rating ? "Update feedback" : "Send feedback"}
+            </Button>
+          </div>
+        )}
       </div>
     </li>
   );

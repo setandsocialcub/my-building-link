@@ -1,7 +1,7 @@
 import { pageMetadata } from "@/lib/brand-identity";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Loader2, Plus, Trash2, X } from "lucide-react";
+import { Loader2, Plus, Trash2, Users, X } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 
@@ -106,9 +106,36 @@ function EventsPage() {
     await load();
   };
 
+  const [roster, setRoster] = useState<{ event: Event; rows: any[] } | null>(null);
+
+  const openRoster = async (e: Event) => {
+    const { data, error } = await supabase
+      .from("event_rsvps")
+      .select("id, status, checked_in_at, rating, feedback, created_at, resident_profiles(display_name)")
+      .eq("event_id", e.id)
+      .order("created_at");
+    if (error) return toast.error(error.message);
+    setRoster({ event: e, rows: data ?? [] });
+  };
+
+  const toggleCheckIn = async (row: any) => {
+    const { error } = await supabase
+      .from("event_rsvps")
+      .update({ checked_in_at: row.checked_in_at ? null : new Date().toISOString() })
+      .eq("id", row.id);
+    if (error) return toast.error(error.message);
+    if (roster) await openRoster(roster.event);
+  };
+
   const cancelEvent = async (e: Event) => {
-    await (supabase as any).from("events").update({ status: "cancelled" }).eq("id", e.id);
-    toast.success("Event cancelled");
+    const reason = window.prompt(`Cancel "${e.title}"? Registered residents will be notified. Optional reason:`);
+    if (reason === null) return;
+    const { error } = await supabase
+      .from("events")
+      .update({ status: "cancelled", cancellation_reason: reason.trim() || null })
+      .eq("id", e.id);
+    if (error) return toast.error(error.message);
+    toast.success("Event cancelled and residents notified");
     await load();
   };
 
@@ -193,6 +220,9 @@ function EventsPage() {
                     <Badge variant="outline" className="capitalize">{e.status}</Badge>
                   </TableCell>
                   <TableCell className="pr-6 text-right space-x-1">
+                    <Button size="sm" variant="ghost" onClick={() => openRoster(e)} className="gap-1.5">
+                      <Users className="h-3.5 w-3.5" /> Registrations
+                    </Button>
                     {e.status !== "cancelled" && (
                       <Button size="sm" variant="ghost" onClick={() => cancelEvent(e)} className="gap-1.5">
                         <X className="h-3.5 w-3.5" /> Cancel
@@ -208,6 +238,37 @@ function EventsPage() {
           </Table>
         )}
       </section>
+
+      <Dialog open={!!roster} onOpenChange={(o) => !o && setRoster(null)}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{roster?.event.title} — registrations</DialogTitle>
+          </DialogHeader>
+          {roster && roster.rows.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No registrations yet.</p>
+          ) : (
+            <ul className="divide-y divide-border">
+              {roster?.rows.map((row) => (
+                <li key={row.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">{row.resident_profiles?.display_name ?? "Resident"}</p>
+                    <p className="text-xs capitalize text-muted-foreground">
+                      {row.status.replace("_", " ")}
+                      {row.rating ? ` · ${row.rating}/5` : ""}
+                    </p>
+                    {row.feedback && <p className="mt-1 text-xs text-foreground">“{row.feedback}”</p>}
+                  </div>
+                  {row.status === "going" && (
+                    <Button size="sm" variant={row.checked_in_at ? "default" : "outline"} onClick={() => toggleCheckIn(row)}>
+                      {row.checked_in_at ? "Checked in" : "Check in"}
+                    </Button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

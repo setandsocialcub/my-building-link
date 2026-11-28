@@ -15,6 +15,13 @@
       "when": 1795896165586,
       "tag": "0001_restrict_public_manifest_branding_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795897625079,
+      "tag": "0002_connected_experiences",
+      "breakpoints": true
     }
   ]
 }

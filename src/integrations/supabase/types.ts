@@ -1190,28 +1190,40 @@ export type Database = {
       event_rsvps: {
         Row: {
           building_id: string
+          checked_in_at: string | null
           created_at: string
           event_id: string
+          feedback: string | null
+          feedback_at: string | null
           id: string
           profile_id: string
+          rating: number | null
           status: string
           updated_at: string
         }
         Insert: {
           building_id: string
+          checked_in_at?: string | null
           created_at?: string
           event_id: string
+          feedback?: string | null
+          feedback_at?: string | null
           id?: string
           profile_id: string
+          rating?: number | null
           status: string
           updated_at?: string
         }
         Update: {
           building_id?: string
+          checked_in_at?: string | null
           created_at?: string
           event_id?: string
+          feedback?: string | null
+          feedback_at?: string | null
           id?: string
           profile_id?: string
+          rating?: number | null
           status?: string
           updated_at?: string
         }
@@ -1228,13 +1240,20 @@ export type Database = {
       events: {
         Row: {
           building_id: string
+          cancellation_reason: string | null
+          cancelled_at: string | null
           capacity: number | null
+          category: string | null
           cover_emoji: string
           created_at: string
           created_by: string | null
           description: string | null
+          ends_at: string | null
+          group_id: string | null
           id: string
+          image_url: string | null
           location: string | null
+          requirements: string | null
           starts_at: string
           status: string
           title: string
@@ -1242,13 +1261,20 @@ export type Database = {
         }
         Insert: {
           building_id: string
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
           capacity?: number | null
+          category?: string | null
           cover_emoji?: string
           created_at?: string
           created_by?: string | null
           description?: string | null
+          ends_at?: string | null
+          group_id?: string | null
           id?: string
+          image_url?: string | null
           location?: string | null
+          requirements?: string | null
           starts_at: string
           status?: string
           title: string
@@ -1256,19 +1282,34 @@ export type Database = {
         }
         Update: {
           building_id?: string
+          cancellation_reason?: string | null
+          cancelled_at?: string | null
           capacity?: number | null
+          category?: string | null
           cover_emoji?: string
           created_at?: string
           created_by?: string | null
           description?: string | null
+          ends_at?: string | null
+          group_id?: string | null
           id?: string
+          image_url?: string | null
           location?: string | null
+          requirements?: string | null
           starts_at?: string
           status?: string
           title?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "events_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       forum_replies: {
         Row: {

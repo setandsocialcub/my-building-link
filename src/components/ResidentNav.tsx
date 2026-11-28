@@ -114,10 +114,14 @@ function Dot({ n }: { n: number }) {
   );
 }
 
+const STAGES = ["Discover", "Connect", "Participate", "Belong"] as const;
+type Stage = (typeof STAGES)[number];
+
 type NavItem = {
   to: string;
   label: string;
   icon: string;
+  stage?: Stage;
   badge?: number;
   feature?: Parameters<typeof isFeatureEnabled>[1];
   // For dynamic routes that need params
@@ -134,16 +138,16 @@ export function ResidentSidebarLinks() {
   const logo = branding?.logo_url;
 
   const all: NavItem[] = [
-    { to: "/announcements", label: "Community Updates", icon: "📢", badge: counts.announcementsUnread },
-    { to: "/community-voice", label: "Community Voice™", icon: "🗣️" },
-    { to: "/concierge", label: "Community Concierge™", icon: "🛎️", feature: "enable_concierge" },
-    { to: "/network", label: "Community Network™", icon: "🌐" },
-    { to: "/marketplace", label: "Resident Exchange", icon: "🛒", feature: "enable_resident_exchange" },
-    { to: "/groups", label: "Circles", icon: "👥", badge: counts.groupUnread, feature: "enable_circles" },
-    { to: "/discover", label: "Community Match", icon: "🧭", feature: "enable_ai_matching" },
-    { to: "/events", label: "Experiences", icon: "📅", feature: "enable_experiences" },
-    { to: "/messages", label: "Conversations", icon: "✉️", badge: counts.dmUnread, feature: "enable_conversations" },
-    { to: "/profile", label: "Profile", icon: "👤" },
+    { to: "/announcements", stage: "Discover", label: "Community Updates", icon: "📢", badge: counts.announcementsUnread },
+    { to: "/community-voice", stage: "Belong", label: "Community Voice™", icon: "🗣️" },
+    { to: "/concierge", stage: "Discover", label: "Community Concierge™", icon: "🛎️", feature: "enable_concierge" },
+    { to: "/network", stage: "Connect", label: "Community Network™", icon: "🌐" },
+    { to: "/marketplace", stage: "Participate", label: "Resident Exchange", icon: "🛒", feature: "enable_resident_exchange" },
+    { to: "/groups", stage: "Connect", label: "Circles", icon: "👥", badge: counts.groupUnread, feature: "enable_circles" },
+    { to: "/discover", stage: "Discover", label: "Community Match", icon: "🧭", feature: "enable_ai_matching" },
+    { to: "/events", stage: "Participate", label: "Experiences", icon: "📅", feature: "enable_experiences" },
+    { to: "/messages", stage: "Connect", label: "Conversations", icon: "✉️", badge: counts.dmUnread, feature: "enable_conversations" },
+    { to: "/profile", stage: "Belong", label: "Profile", icon: "👤" },
   ];
 
   const items = all.filter((it) => !it.feature || isFeatureEnabled(settings, it.feature));
@@ -172,11 +176,18 @@ export function ResidentSidebarLinks() {
           <div className="text-sm font-semibold truncate">{communityName}</div>
         </div>
       </div>
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">
-        Community
-      </h2>
+      {([null, ...STAGES] as (Stage | null)[]).map((stage) => {
+        const group = items.filter((it) => (it.stage ?? null) === stage);
+        if (group.length === 0) return null;
+        return (
+      <div key={stage ?? "home"} className="mb-3">
+      {stage && (
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5 px-2.5">
+          {stage}
+        </h2>
+      )}
       <ul className="space-y-1">
-        {items.map((it) => {
+        {group.map((it) => {
           const resolvedHref = it.params
             ? it.to.replace(/\$(\w+)/g, (_, k) => it.params![k] ?? "")
             : it.to;
@@ -204,6 +215,9 @@ export function ResidentSidebarLinks() {
           );
         })}
       </ul>
+      </div>
+        );
+      })}
       <div className="mt-4 pt-3 border-t border-border">
         <button
           type="button"
